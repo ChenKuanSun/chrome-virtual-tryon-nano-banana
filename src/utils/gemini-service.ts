@@ -4,7 +4,7 @@
  */
 
 import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
-import { ChromeStorage } from './storage';
+import { ChromeStorage } from "./storage";
 
 // Helper function to convert a File object to a Gemini API Part
 const fileToPart = async (
@@ -18,10 +18,13 @@ const fileToPart = async (
   });
 
   const arr = dataUrl.split(",");
-  if (arr.length < 2) throw new Error("Invalid data URL");
+  if (arr.length < 2) {
+    throw new Error("Invalid data URL");
+  }
   const mimeMatch = arr[0].match(/:(.*?);/);
-  if (!mimeMatch || !mimeMatch[1])
+  if (!mimeMatch || !mimeMatch[1]) {
     throw new Error("Could not parse MIME type from data URL");
+  }
 
   const mimeType = mimeMatch[1];
   const data = arr[1];
@@ -49,7 +52,6 @@ const handleApiResponse = (
 
   if (imagePartFromResponse?.inlineData) {
     const { mimeType, data } = imagePartFromResponse.inlineData;
-    console.log(`Received image data (${mimeType}) for ${context}`);
     return `data:${mimeType};base64,${data}`;
   }
 
@@ -87,10 +89,11 @@ export const generateEditedImage = async (
   userPrompt: string,
   hotspot: { x: number; y: number }
 ): Promise<string> => {
-  console.log("Starting generative edit at:", hotspot);
   const apiKey = await ChromeStorage.getApiKey();
   if (!apiKey) {
-    throw new Error("API Key not configured. Please set your Gemini API key first.");
+    throw new Error(
+      "API Key not configured. Please set your Gemini API key first."
+    );
   }
   const ai = new GoogleGenAI({ apiKey });
 
@@ -110,12 +113,10 @@ Safety & Ethics Policy:
 Output: Return ONLY the final edited image. Do not return text.`;
   const textPart = { text: prompt };
 
-  console.log("Sending image and prompt to the model...");
   const response: GenerateContentResponse = await ai.models.generateContent({
     model: "gemini-2.5-flash-image-preview",
     contents: { parts: [originalImagePart, textPart] },
   });
-  console.log("Received response from model.", response);
 
   return handleApiResponse(response, "edit");
 };
@@ -130,10 +131,11 @@ export const generateFilteredImage = async (
   originalImage: File,
   filterPrompt: string
 ): Promise<string> => {
-  console.log(`Starting filter generation: ${filterPrompt}`);
   const apiKey = await ChromeStorage.getApiKey();
   if (!apiKey) {
-    throw new Error("API Key not configured. Please set your Gemini API key first.");
+    throw new Error(
+      "API Key not configured. Please set your Gemini API key first."
+    );
   }
   const ai = new GoogleGenAI({ apiKey });
 
@@ -148,12 +150,10 @@ Safety & Ethics Policy:
 Output: Return ONLY the final filtered image. Do not return text.`;
   const textPart = { text: prompt };
 
-  console.log("Sending image and filter prompt to the model...");
   const response: GenerateContentResponse = await ai.models.generateContent({
     model: "gemini-2.5-flash-image-preview",
     contents: { parts: [originalImagePart, textPart] },
   });
-  console.log("Received response from model for filter.", response);
 
   return handleApiResponse(response, "filter");
 };
@@ -168,10 +168,11 @@ export const generateAdjustedImage = async (
   originalImage: File,
   adjustmentPrompt: string
 ): Promise<string> => {
-  console.log(`Starting global adjustment generation: ${adjustmentPrompt}`);
   const apiKey = await ChromeStorage.getApiKey();
   if (!apiKey) {
-    throw new Error("API Key not configured. Please set your Gemini API key first.");
+    throw new Error(
+      "API Key not configured. Please set your Gemini API key first."
+    );
   }
   const ai = new GoogleGenAI({ apiKey });
 
@@ -190,20 +191,18 @@ Safety & Ethics Policy:
 Output: Return ONLY the final adjusted image. Do not return text.`;
   const textPart = { text: prompt };
 
-  console.log("Sending image and adjustment prompt to the model...");
   const response: GenerateContentResponse = await ai.models.generateContent({
     model: "gemini-2.5-flash-image-preview",
     contents: { parts: [originalImagePart, textPart] },
   });
-  console.log("Received response from model for adjustment.", response);
 
   return handleApiResponse(response, "adjustment");
 };
 
 // Helper function to convert data URL to File object
 const dataURLtoFile = (dataURL: string, filename: string): File => {
-  const arr = dataURL.split(',');
-  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+  const arr = dataURL.split(",");
+  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
   const bstr = atob(arr[1]);
   let n = bstr.length;
   const u8arr = new Uint8Array(n);
@@ -223,12 +222,14 @@ const dataURLtoFile = (dataURL: string, filename: string): File => {
 export const generateVirtualTryOn = async (
   userImage: string | File,
   clothingImage: string | File,
-  prompt?: string
+  prompt?: string,
+  tryOnMode?: string
 ): Promise<string> => {
-  console.log("Starting virtual try-on generation");
   const apiKey = await ChromeStorage.getApiKey();
   if (!apiKey) {
-    throw new Error("API Key not configured. Please set your Gemini API key first.");
+    throw new Error(
+      "API Key not configured. Please set your Gemini API key first."
+    );
   }
   const ai = new GoogleGenAI({ apiKey });
 
@@ -236,14 +237,14 @@ export const generateVirtualTryOn = async (
   let userFile: File;
   let clothingFile: File;
 
-  if (typeof userImage === 'string') {
-    userFile = dataURLtoFile(userImage, 'user-photo.jpg');
+  if (typeof userImage === "string") {
+    userFile = dataURLtoFile(userImage, "user-photo.jpg");
   } else {
     userFile = userImage;
   }
 
-  if (typeof clothingImage === 'string') {
-    clothingFile = dataURLtoFile(clothingImage, 'clothing.jpg');
+  if (typeof clothingImage === "string") {
+    clothingFile = dataURLtoFile(clothingImage, "clothing.jpg");
   } else {
     clothingFile = clothingImage;
   }
@@ -254,42 +255,61 @@ export const generateVirtualTryOn = async (
   // Get default prompt from storage
   const defaultPrompt = await ChromeStorage.getDefaultPrompt();
 
-  const basePrompt = `Virtual clothing try-on task: Create a realistic try-on effect by placing the clothing item from image 2 onto the person from image 1.
+  // Create mode-specific prompts
+  let basePrompt: string;
 
-CORE PRESERVATION RULES:
-- Keep the person's face, hair, skin tone, and body shape EXACTLY the same
-- Preserve the person's pose, position, and overall appearance
-- Maintain the original background and setting from image 1
-- Keep any existing accessories (jewelry, shoes, bags) unless they conflict with the new clothing
+  if (tryOnMode === "direct") {
+    // Direct Replace Mode: Precise item swap only
+    basePrompt = `PRECISE ITEM REPLACEMENT: 
+1. IDENTIFY what clothing/accessory is shown in image 2 (e.g., "dress", "shirt", "necklace", "shoes")
+2. FIND the same category item on person in image 1 
+3. REPLACE only that specific category item with the one from image 2
+4. KEEP everything else exactly the same
 
-CLOTHING INTEGRATION:
-1. Only replace the specific clothing item shown in image 2
-2. If it's a top/shirt: Replace only the upper body clothing, keep pants/skirts
-3. If it's pants/bottoms: Replace only the lower body clothing, keep tops
-4. If it's a dress: Replace the entire outfit while keeping outerwear/accessories
-5. If it's outerwear: Layer it over existing clothing naturally
-6. Ensure the new clothing fits the person's body shape and size realistically
-7. Match the lighting and shadows to the original image
+EXAMPLES:
+- If image 2 shows a dress → replace only the dress, keep shoes/accessories
+- If image 2 shows a necklace → replace only necklace, keep all clothes  
+- If image 2 shows shoes → replace only shoes, keep all clothes
+- If image 2 shows a shirt → replace only the shirt, keep pants/skirt/etc
 
-STYLING APPROACH:
-- Focus on how the new clothing item works with the person's existing style
-- Maintain the natural look and feel of the original photo
-- Create a cohesive outfit that looks like a real wardrobe choice
-- Avoid dramatic style changes - this is about trying on specific items, not makeovers
+STRICT RULES:
+- Only change the ONE item category shown in image 2
+- Keep all other clothing, accessories, background, pose identical
+- If no matching category exists, add the new item appropriately`;
+  } else {
+    // Style Transform Mode: Complete makeover
+    basePrompt = `STYLE TRANSFORMATION:
+1. EXTRACT ONLY the clothing/style from image 2 (ignore plain/solid backgrounds)
+2. KEEP the person and original setting from image 1 
+3. APPLY the clothing style to create a natural scene
 
-${defaultPrompt ? `User preferences: ${defaultPrompt}` : ''}
-${prompt ? `Additional request: ${prompt}` : ''}
+CLOTHING FOCUS:
+- If image 2 has plain/white/solid background → Focus only on the clothing item
+- Ignore product photo backgrounds, studio lighting, or artificial settings
+- Extract: clothing design, colors, patterns, fit, style aesthetic
 
-Return only the final realistic try-on image.`;
+SCENE CREATION:
+- Keep person from image 1 in their original environment OR
+- Create appropriate natural setting that suits the clothing style
+- Avoid copying sterile/plain backgrounds from product photos
+- Make it look like a real lifestyle photo, not a product shot
 
-  const textPart = { text: basePrompt };
+NEVER: Copy plain backgrounds or turn the scene into a product photo`;
+  }
 
-  console.log("Sending user image, clothing image, and prompt to the model...");
+  const finalPrompt = `${basePrompt}
+
+${defaultPrompt ? `\nSTYLE PREFERENCES: ${defaultPrompt}` : ""}
+${prompt ? `\nADDITIONAL REQUIREMENTS: ${prompt}` : ""}
+
+Return only the final transformed image.`;
+
+  const textPart = { text: finalPrompt };
+
   const response: GenerateContentResponse = await ai.models.generateContent({
     model: "gemini-2.5-flash-image-preview",
-    contents: { parts: [userImagePart, clothingImagePart, textPart] },
+    contents: { parts: [textPart, userImagePart, clothingImagePart] },
   });
-  console.log("Received response from model for virtual try-on.", response);
 
   return handleApiResponse(response, "virtual try-on");
 };

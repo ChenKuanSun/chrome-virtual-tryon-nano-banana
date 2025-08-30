@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,7 +34,6 @@
 
       <!-- Main Content -->
       <div class="main">
-        
         <!-- API Setup Card -->
         <div class="card setup-card" id="setupCard">
           <div class="card-header">
@@ -46,27 +45,48 @@
           </div>
           <div class="card-content">
             <div class="input-group">
-              <input 
-                type="password" 
-                id="apiKey" 
-                placeholder="Enter your Gemini API key"
-                class="input-field"
-              />
+              <div class="input-container">
+                <input
+                  type="text"
+                  id="apiKey"
+                  placeholder="Enter your Gemini API key"
+                  class="input-field"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="toggleApiKey"
+                  class="toggle-visibility"
+                  title="Show/Hide API key"
+                >
+                  👁️
+                </button>
+              </div>
               <button id="saveApiKey" class="btn-primary">
                 <span>Save</span>
                 <div class="btn-icon">→</div>
               </button>
             </div>
+            <div class="api-status" id="apiStatus" style="display: none">
+              <span class="status-icon">✅</span>
+              <span class="status-text">API key configured</span>
+              <button type="button" id="changeApiKey" class="btn-link">
+                Change
+              </button>
+            </div>
             <div class="help-text">
-              Get your free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>
+              Get your free API key from
+              <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                >Google AI Studio</a
+              >
             </div>
           </div>
         </div>
 
         <!-- Upload Cards -->
-        <div class="upload-section" id="uploadSection" style="display: none;">
+        <div class="upload-section" id="uploadSection" style="display: none">
           <div class="upload-grid">
-            
             <!-- User Photo -->
             <div class="upload-card" id="userPhotoCard">
               <div class="upload-area" data-type="user">
@@ -78,10 +98,16 @@
                   <p>Upload a clear photo</p>
                   <div class="upload-btn">Choose Photo</div>
                 </div>
-                <div class="preview-container" id="userPreview" style="display: none;">
+                <div
+                  class="preview-container"
+                  id="userPreview"
+                  style="display: none"
+                >
                   <img id="userImage" class="preview-image" />
                   <div class="preview-overlay">
-                    <button class="change-photo" id="changeUserPhoto">Change</button>
+                    <button class="change-photo" id="changeUserPhoto">
+                      Change
+                    </button>
                     <button class="clear-photo" id="clearUserPhoto">×</button>
                   </div>
                 </div>
@@ -98,20 +124,31 @@
                   </div>
                   <h4>Clothing</h4>
                   <p>Upload clothing image</p>
-                  <p class="upload-hint">or right-click on images anywhere on the web</p>
-                  <div class="upload-btn" id="uploadClothingBtn">Choose Photo</div>
+                  <p class="upload-hint">
+                    or right-click on images anywhere on the web
+                  </p>
+                  <div class="upload-btn" id="uploadClothingBtn">
+                    Choose Photo
+                  </div>
                 </div>
-                <div class="preview-container" id="clothingPreview" style="display: none;">
+                <div
+                  class="preview-container"
+                  id="clothingPreview"
+                  style="display: none"
+                >
                   <img id="clothingImage" class="preview-image" />
                   <div class="preview-overlay">
-                    <button class="change-photo" id="changeClothingPhoto">Change</button>
-                    <button class="clear-photo" id="clearClothingPhoto">×</button>
+                    <button class="change-photo" id="changeClothingPhoto">
+                      Change
+                    </button>
+                    <button class="clear-photo" id="clearClothingPhoto">
+                      ×
+                    </button>
                   </div>
                 </div>
               </div>
               <input type="file" id="clothingInput" accept="image/*" hidden />
             </div>
-
           </div>
 
           <!-- Progress Steps -->
@@ -122,21 +159,42 @@
           </div>
         </div>
 
-        <!-- Try-On Button -->
-        <div class="action-section" id="actionSection" style="display: none;">
+        <!-- Mode Selector & Try-On Button -->
+        <div class="action-section" id="actionSection" style="display: none">
+          <div class="mode-toggle-container">
+            <div class="mode-toggle" id="modeToggle">
+              <button
+                class="mode-option active"
+                data-mode="overall"
+                id="overallModeBtn"
+              >
+                <span class="mode-icon">✨</span>
+                <span class="mode-text">Style Transform</span>
+              </button>
+              <button class="mode-option" data-mode="direct" id="directModeBtn">
+                <span class="mode-icon">🔄</span>
+                <span class="mode-text">Direct Replace</span>
+              </button>
+            </div>
+            <div class="mode-description-inline" id="modeDescriptionInline">
+              Style transformation: Complete outfit makeover with scene and
+              lighting adaptation
+            </div>
+          </div>
+
           <button id="tryOnBtn" class="try-on-button" disabled>
             <div class="btn-content">
               <span class="magic-icon">✨</span>
               <span>Generate Virtual Try-On</span>
             </div>
-            <div class="loading-spinner" style="display: none;">
+            <div class="loading-spinner" style="display: none">
               <div class="spinner"></div>
             </div>
           </button>
         </div>
 
         <!-- Result Card -->
-        <div class="result-card" id="resultCard" style="display: none;">
+        <div class="result-card" id="resultCard" style="display: none">
           <div class="result-header">
             <h3>✨ Your Virtual Try-On</h3>
             <button class="close-btn" id="closeResult">×</button>
@@ -165,11 +223,14 @@
             </div>
           </div>
         </div>
-
       </div>
 
       <!-- Custom Prompt Modal -->
-      <div class="custom-prompt-modal" id="customPromptModal" style="display: none;">
+      <div
+        class="custom-prompt-modal"
+        id="customPromptModal"
+        style="display: none"
+      >
         <div class="modal-backdrop"></div>
         <div class="modal-dialog">
           <div class="modal-header">
@@ -177,56 +238,95 @@
             <button class="close-btn" id="closeCustomPrompt">×</button>
           </div>
           <div class="modal-body">
-            <label for="customPromptInput">Describe how you want the try-on to look:</label>
-            <textarea 
-              id="customPromptInput" 
+            <label for="customPromptInput"
+              >Describe how you want the try-on to look:</label
+            >
+            <textarea
+              id="customPromptInput"
               placeholder="e.g., Make it more casual, add a leather jacket, change to outdoor setting..."
               rows="4"
             ></textarea>
           </div>
           <div class="modal-footer">
-            <button id="cancelCustomPrompt" class="btn-secondary">Cancel</button>
-            <button id="generateCustomPrompt" class="btn-primary">Generate</button>
+            <button id="cancelCustomPrompt" class="btn-secondary">
+              Cancel
+            </button>
+            <button id="generateCustomPrompt" class="btn-primary">
+              Generate
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Settings Modal -->
-      <div class="settings-modal" id="settingsModal" style="display: none;">
+      <div class="settings-modal" id="settingsModal" style="display: none">
         <div class="modal-backdrop"></div>
         <div class="modal-dialog">
           <div class="modal-header">
-            <h3>Prompt Settings</h3>
+            <h3>Settings</h3>
             <button class="close-btn" id="closeSettings">×</button>
           </div>
           <div class="modal-body">
             <div class="settings-group">
+              <label for="apiKeySettingsInput">API Key Management:</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="apiKeySettingsInput"
+                  placeholder="Your Gemini API key"
+                  class="input-field"
+                  readonly
+                />
+                <button id="changeApiKeySettings" class="btn-secondary">
+                  Change
+                </button>
+                <button id="resetApiKey" class="btn-danger">Clear</button>
+              </div>
+            </div>
+
+            <div class="settings-group">
               <label for="defaultPromptInput">Default Try-On Prompt:</label>
-              <textarea 
-                id="defaultPromptInput" 
+              <textarea
+                id="defaultPromptInput"
                 placeholder="Leave empty to use system default..."
-                rows="6"
+                rows="4"
               ></textarea>
               <div class="settings-help">
                 <p><strong>Tips:</strong></p>
                 <ul>
-                  <li>Fit preferences: "loose fit", "fitted style", "oversized look"</li>
-                  <li>Color matching: "match existing colors", "complementary colors"</li>
-                  <li>Style coordination: "keep it casual", "maintain formal look", "blend with current outfit"</li>
-                  <li>Fabric details: "show texture details", "natural draping", "realistic wrinkles"</li>
+                  <li>
+                    Fit preferences: "loose fit", "fitted style", "oversized
+                    look"
+                  </li>
+                  <li>
+                    Color matching: "match existing colors", "complementary
+                    colors"
+                  </li>
+                  <li>
+                    Style coordination: "keep it casual", "maintain formal
+                    look", "blend with current outfit"
+                  </li>
+                  <li>
+                    Fabric details: "show texture details", "natural draping",
+                    "realistic wrinkles"
+                  </li>
                 </ul>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button id="resetPrompt" class="btn-secondary">Reset to Default</button>
-            <button id="savePromptSettings" class="btn-primary">Save Settings</button>
+            <button id="resetPrompt" class="btn-secondary">
+              Reset to Default
+            </button>
+            <button id="savePromptSettings" class="btn-primary">
+              Save Settings
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Toast Messages -->
-      <div class="toast" id="toast" style="display: none;"></div>
+      <div class="toast" id="toast" style="display: none"></div>
     </div>
 
     <script src="popup.js"></script>

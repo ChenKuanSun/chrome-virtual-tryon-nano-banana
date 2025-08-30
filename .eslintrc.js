@@ -1,8 +1,7 @@
 module.exports = {
   parser: '@typescript-eslint/parser',
   extends: [
-    'eslint:recommended',
-    '@typescript-eslint/recommended'
+    'eslint:recommended'
   ],
   plugins: ['@typescript-eslint'],
   parserOptions: {
@@ -20,32 +19,32 @@ module.exports = {
     chrome: 'readonly'
   },
   rules: {
-    // TypeScript 相關規則
+    // TypeScript related rules
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/no-explicit-any': 'warn',
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-non-null-assertion': 'warn',
     
-    // 一般規則
+    // General rules
     'no-console': 'warn',
     'no-debugger': 'error',
     'no-alert': 'warn',
     'prefer-const': 'error',
     'no-var': 'error',
     
-    // 代碼品質
+    // Code quality
     'eqeqeq': 'error',
     'curly': 'error',
     'no-eval': 'error',
     'no-implied-eval': 'error',
     'no-new-func': 'error',
     
-    // 異步處理
+    // Async handling
     'no-async-promise-executor': 'error',
     'require-await': 'warn',
     
-    // Chrome Extension 特定
+    // Chrome Extension specific
     'no-undef': 'error'
   },
   overrides: [

@@ -1,4 +1,4 @@
-// TypeScript 類型定義
+// TypeScript type definitions
 
 export interface NanoBananaAPIResponse {
   success: boolean;
@@ -17,10 +17,13 @@ export interface NanoBananaAPIRequest {
   quality?: "low" | "medium" | "high";
 }
 
+export type TryOnMode = "overall" | "direct";
+
 export interface UserSettings {
   apiKey?: string;
   userPhoto?: string;
   lastUsed?: number;
+  tryOnMode?: TryOnMode;
 }
 
 export interface TryOnMessage {
@@ -50,6 +53,7 @@ export interface ProcessTryOnMessage {
   clothingImageUrl?: string;
   clothingImage?: string;
   customPrompt?: string;
+  tryOnMode?: TryOnMode;
 }
 
 export type ChromeMessage =
@@ -59,7 +63,7 @@ export type ChromeMessage =
   | SaveApiKeyMessage
   | ProcessTryOnMessage;
 
-export interface APIResponse<T = any> {
+export interface APIResponse<T = unknown> {
   success: boolean;
   result?: T;
   error?: string;
@@ -71,7 +75,7 @@ export interface TryOnResult {
   success: boolean;
 }
 
-// Chrome Extension 相關類型
+// Chrome Extension related types
 export interface ContextMenuInfo {
   menuItemId: string;
   srcUrl: string;
@@ -84,7 +88,7 @@ export interface StorageData {
   defaultPrompt?: string;
 }
 
-// DOM 相關類型
+// DOM related types
 export interface ModalElement extends HTMLElement {
   remove(): void;
 }

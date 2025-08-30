@@ -31,7 +31,16 @@ module.exports = (env, argv) => {
       ]
     },
     resolve: {
-      extensions: ['.tsx', '.ts', '.js']
+      extensions: ['.tsx', '.ts', '.js'],
+      alias: {
+        '@utils': path.resolve(__dirname, 'src/utils'),
+        '@types': path.resolve(__dirname, 'src/types')
+      }
+    },
+    performance: {
+      maxAssetSize: 300000, // 300KB
+      maxEntrypointSize: 300000,
+      hints: 'warning'
     },
     plugins: [
       new MiniCssExtractPlugin({
@@ -55,7 +64,37 @@ module.exports = (env, argv) => {
     ],
     devtool: isProduction ? false : 'source-map',
     optimization: {
-      minimize: isProduction
+      minimize: isProduction,
+      splitChunks: {
+        chunks(chunk) {
+          // Don't split background.js chunks - keep all dependencies together
+          return chunk.name !== 'background';
+        },
+        cacheGroups: {
+          vendor: {
+            test: /[\\/]node_modules[\\/]/,
+            name: 'vendors',
+            chunks: 'all',
+            enforce: true,
+            // Only apply to popup and content, not background
+            chunks(chunk) {
+              return chunk.name !== 'background';
+            }
+          },
+          common: {
+            name: 'common',
+            minChunks: 2,
+            chunks: 'all',
+            enforce: true,
+            // Only apply to popup and content, not background
+            chunks(chunk) {
+              return chunk.name !== 'background';
+            }
+          }
+        }
+      },
+      usedExports: true,
+      sideEffects: false
     }
   };
 };

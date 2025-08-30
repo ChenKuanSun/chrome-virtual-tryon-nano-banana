@@ -1,17 +1,20 @@
 {
   "name": "virtual-tryon-extension",
   "version": "1.0.0",
-  "description": "使用Nano Banana AI進行虛擬試穿衣服的Chrome擴展",
+  "description": "AI-powered virtual fashion try-on Chrome extension using Google Gemini AI",
   "scripts": {
     "build": "webpack --mode=production",
     "dev": "webpack --mode=development --watch",
     "test": "jest",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:ci": "jest --coverage --watchAll=false",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "type-check": "tsc --noEmit",
     "package": "npm run build && node scripts/package.js",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "validate": "npm run type-check && npm run lint && npm run test:ci"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.268",

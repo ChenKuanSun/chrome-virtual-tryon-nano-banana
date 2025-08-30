@@ -1,6 +1,6 @@
-/* Content Script 樣式 - 模態框和通知樣式 */
+/* Content Script Styles - Modal and Notification Styles */
 
-.virtual-tryon-modal {
+.afto-virtual-tryon-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -10,7 +10,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-.modal-overlay {
+.afto-modal-overlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -23,17 +23,17 @@
   backdrop-filter: blur(5px);
 }
 
-.modal-content {
+.afto-modal-content {
   background: white;
   border-radius: 16px;
   max-width: 500px;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  animation: modalSlideIn 0.3s ease-out;
+  animation: afto-modalSlideIn 0.3s ease-out;
 }
 
-@keyframes modalSlideIn {
+@keyframes afto-modalSlideIn {
   from {
     opacity: 0;
     transform: translateY(-50px) scale(0.9);
@@ -44,30 +44,36 @@
   }
 }
 
-/* 載入中樣式 */
-.modal-content.loading {
+/* Loading Styles */
+.afto-modal-content.afto-loading {
   padding: 40px;
   text-align: center;
   min-width: 300px;
+  background: white;
+  border-radius: 16px;
 }
 
-.loading-animation {
+.afto-loading-animation {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
 }
 
-.loading-icon {
+.afto-loading-icon {
   width: 48px;
   height: 48px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  animation: bounce 1s infinite;
+  animation: afto-bounce 1s infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
 }
 
-@keyframes bounce {
+@keyframes afto-bounce {
   0%, 20%, 50%, 80%, 100% {
     transform: translateY(0);
   }
@@ -79,13 +85,13 @@
   }
 }
 
-.loading-text {
+.afto-loading-text {
   font-size: 18px;
   color: #333;
   font-weight: 500;
 }
 
-.loading-bar {
+.afto-loading-bar {
   width: 200px;
   height: 4px;
   background: #f0f0f0;
@@ -93,14 +99,14 @@
   overflow: hidden;
 }
 
-.loading-progress {
+.afto-loading-progress {
   height: 100%;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   width: 0;
-  animation: loadingProgress 2s ease-in-out infinite;
+  animation: afto-loadingProgress 2s ease-in-out infinite;
 }
 
-@keyframes loadingProgress {
+@keyframes afto-loadingProgress {
   0% {
     width: 0;
   }
@@ -112,15 +118,15 @@
   }
 }
 
-/* 結果樣式 */
-.modal-content.result {
+/* Result Styles */
+.afto-modal-content.afto-result {
   padding: 0;
   min-width: 400px;
 }
 
-.modal-header {
+.afto-modal-header {
   padding: 20px;
-  border-bottom: 1px solid #eee;
+  border-bottom: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -129,13 +135,13 @@
   border-radius: 16px 16px 0 0;
 }
 
-.modal-header h3 {
+.afto-modal-header h3 {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
 }
 
-.close-btn {
+.afto-close-btn {
   background: rgba(255, 255, 255, 0.2);
   border: none;
   color: white;
@@ -150,27 +156,27 @@
   transition: background 0.3s ease;
 }
 
-.close-btn:hover {
+.afto-close-btn:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
-.result-image-container {
+.afto-result-image-container {
   padding: 20px;
   text-align: center;
 }
 
-.result-image {
+.afto-result-image {
   max-width: 100%;
   max-height: 400px;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
-.result-text-container {
+.afto-result-text-container {
   padding: 20px;
 }
 
-.result-message {
+.afto-result-message {
   background: #f8f9fa;
   border: 1px solid #dee2e6;
   border-radius: 8px;
@@ -182,7 +188,7 @@
   white-space: pre-wrap;
 }
 
-.result-note {
+.afto-result-note {
   background: #e3f2fd;
   border: 1px solid #bbdefb;
   border-radius: 8px;
@@ -192,36 +198,39 @@
   color: #1565c0;
 }
 
-.result-note strong {
+.afto-result-note strong {
   color: #0d47a1;
 }
 
-.result-actions {
+.afto-result-actions {
   padding: 20px;
   display: flex;
   gap: 12px;
   justify-content: center;
   flex-wrap: wrap;
-  border-top: 1px solid #eee;
+  border-top: none;
   background: #f8f9fa;
   border-radius: 0 0 16px 16px;
 }
 
-.action-btn {
+.afto-action-btn {
   background: white;
   border: 1px solid #ddd;
-  padding: 10px 16px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  height: 36px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  box-sizing: border-box;
 }
 
-.action-btn:hover {
+.afto-action-btn:hover {
   background: #667eea;
   color: white;
   border-color: #667eea;
@@ -229,33 +238,33 @@
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
-.download-btn:hover {
+.afto-download-btn:hover {
   background: #28a745;
   border-color: #28a745;
 }
 
-.share-btn:hover {
+.afto-share-btn:hover {
   background: #17a2b8;
   border-color: #17a2b8;
 }
 
-.retry-btn:hover {
+.afto-retry-btn:hover {
   background: #ffc107;
   border-color: #ffc107;
   color: #333;
 }
 
-/* 通知樣式 */
-.virtual-tryon-notification {
+/* Notification Styles */
+.afto-virtual-tryon-notification {
   position: fixed;
   top: 20px;
   right: 20px;
   z-index: 2147483647;
   max-width: 400px;
-  animation: notificationSlideIn 0.3s ease-out;
+  animation: afto-notificationSlideIn 0.3s ease-out;
 }
 
-@keyframes notificationSlideIn {
+@keyframes afto-notificationSlideIn {
   from {
     opacity: 0;
     transform: translateX(100%);
@@ -266,7 +275,7 @@
   }
 }
 
-.notification-content {
+.afto-notification-content {
   background: white;
   border-radius: 12px;
   padding: 16px 20px;
@@ -277,23 +286,23 @@
   border-left: 4px solid #ffc107;
 }
 
-.virtual-tryon-notification.error .notification-content {
+.afto-virtual-tryon-notification.afto-error .afto-notification-content {
   border-left-color: #dc3545;
 }
 
-.notification-icon {
+.afto-notification-icon {
   font-size: 20px;
   flex-shrink: 0;
 }
 
-.notification-text {
+.afto-notification-text {
   flex: 1;
   font-size: 14px;
   color: #333;
   line-height: 1.4;
 }
 
-.notification-close {
+.afto-notification-close {
   background: none;
   border: none;
   color: #666;
@@ -305,12 +314,12 @@
   transition: background 0.3s ease;
 }
 
-.notification-close:hover {
+.afto-notification-close:hover {
   background: #f0f0f0;
 }
 
-/* 錯誤對話框樣式 */
-.error-modal {
+/* Error Dialog Styles */
+.afto-error-modal {
   max-width: 480px;
   background: #fff;
   border-radius: 12px;
@@ -318,7 +327,7 @@
   border: 2px solid #ff4757;
 }
 
-.error-modal .modal-header {
+.afto-error-modal .afto-modal-header {
   background: linear-gradient(135deg, #ff4757, #ff3742);
   color: white;
   padding: 16px 20px;
@@ -328,17 +337,17 @@
   align-items: center;
 }
 
-.error-modal .modal-header h3 {
+.afto-error-modal .afto-modal-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
 
-.error-content {
+.afto-error-content {
   padding: 24px 20px;
 }
 
-.error-message {
+.afto-error-message {
   font-size: 14px;
   line-height: 1.6;
   color: #333;
@@ -349,64 +358,69 @@
   white-space: pre-line;
 }
 
-.error-actions {
+.afto-error-actions {
   display: flex;
   gap: 12px;
   padding: 0 20px 20px;
   justify-content: flex-end;
 }
 
-.error-actions .action-btn {
-  padding: 10px 18px;
+.afto-error-actions .afto-action-btn {
+  height: 36px;
+  padding: 0 18px;
   border-radius: 6px;
   border: none;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
-.error-actions .retry-btn {
+.afto-error-actions .afto-retry-btn {
   background: #5dade2;
   color: white;
 }
 
-.error-actions .retry-btn:hover {
+.afto-error-actions .afto-retry-btn:hover {
   background: #3498db;
   transform: translateY(-1px);
 }
 
-.error-actions .settings-btn {
+.afto-error-actions .afto-settings-btn {
   background: #95a5a6;
   color: white;
 }
 
-.error-actions .settings-btn:hover {
+.afto-error-actions .afto-settings-btn:hover {
   background: #7f8c8d;
   transform: translateY(-1px);
 }
 
-/* 響應式設計 */
+/* Responsive Design */
 @media (max-width: 600px) {
-  .modal-content {
+  .afto-modal-content {
     margin: 20px;
     max-width: calc(100vw - 40px);
   }
   
-  .modal-content.result {
+  .afto-modal-content.afto-result {
     min-width: auto;
   }
   
-  .result-actions {
+  .afto-result-actions {
     flex-direction: column;
   }
   
-  .action-btn {
+  .afto-action-btn {
     width: 100%;
     justify-content: center;
   }
   
-  .virtual-tryon-notification {
+  .afto-virtual-tryon-notification {
     left: 20px;
     right: 20px;
     max-width: none;

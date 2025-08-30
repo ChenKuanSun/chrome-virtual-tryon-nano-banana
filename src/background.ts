@@ -2,31 +2,26 @@ import { ChromeStorage, StorageQuotaManager } from "./utils/storage";
 import { generateVirtualTryOn } from "./utils/gemini-service";
 import { ChromeMessage, APIResponse, NanoBananaAPIResponse } from "./types";
 
-// 按照Chrome官方範例的簡單寫法
-console.log('Background script starting...');
+// Simple Chrome extension background script
 
-// 在擴展安裝時創建context menu
+// Create context menu when extension is installed
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('Extension installed, creating context menu...');
-  
   chrome.contextMenus.create({
     id: "virtualTryOn",
-    title: "🍌 Virtual Try-On",
+    title: "Virtual Try-On",
     contexts: ["image"],
-    documentUrlPatterns: ["https://*/*", "http://*/*"]
+    documentUrlPatterns: ["https://*/*", "http://*/*"],
   });
-  
-  console.log('Context menu created');
 });
 
-// 監聽context menu點擊
-chrome.contextMenus.onClicked.addListener(async (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => {
-  console.log('Context menu clicked:', info.menuItemId);
-  
-  if (info.menuItemId === "virtualTryOn" && tab?.id && info.srcUrl) {
-    await handleContextMenuClick(info, tab.id);
+// Listen for context menu clicks
+chrome.contextMenus.onClicked.addListener(
+  async (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => {
+    if (info.menuItemId === "virtualTryOn" && tab?.id && info.srcUrl) {
+      await handleContextMenuClick(info, tab.id);
+    }
   }
-});
+);
 
 async function handleContextMenuClick(
   info: chrome.contextMenus.OnClickData,
@@ -65,7 +60,7 @@ async function handleContextMenuClick(
       userPhoto,
     });
   } catch (error) {
-    console.error("處理右鍵菜單點擊錯誤:", error);
+    console.error("Context menu click error:", error);
     chrome.tabs.sendMessage(tabId, {
       action: "showError",
       message: "Error processing request",
@@ -73,12 +68,13 @@ async function handleContextMenuClick(
   }
 }
 
-// 處理來自popup和content script的消息
-chrome.runtime.onMessage.addListener((message: ChromeMessage, sender, sendResponse) => {
-  console.log('Received message:', message);
-  handleMessage(message, sender, sendResponse);
-  return true; // 保持消息通道開放
-});
+// Handle messages from popup and content script
+chrome.runtime.onMessage.addListener(
+  (message: ChromeMessage, sender, sendResponse) => {
+    handleMessage(message, sender, sendResponse);
+    return true; // Keep message channel open
+  }
+);
 
 async function handleMessage(
   message: ChromeMessage,
@@ -98,49 +94,56 @@ async function handleMessage(
         break;
 
       case "processVirtualTryOn":
-        const clothingImageData = message.clothingImage || message.clothingImageUrl;
+        const clothingImageData =
+          message.clothingImage || message.clothingImageUrl;
         if (!clothingImageData) {
           throw new Error("Missing clothing image data");
         }
         const result = await processVirtualTryOn(
           message.userPhoto,
           clothingImageData,
-          message.customPrompt
+          message.customPrompt,
+          message.tryOnMode
         );
         sendResponse({ success: true, result });
         break;
 
       default:
-        sendResponse({ success: false, error: "未知的消息類型" });
+        sendResponse({ success: false, error: "Unknown message type" });
     }
   } catch (error) {
-    console.error("處理消息錯誤:", error);
-    
-    // 處理API錯誤，提供更友好的錯誤訊息
-    let errorMessage = "未知錯誤";
+    console.error("Message handling error:", error);
+
+    // Handle API errors with user-friendly messages
+    let errorMessage = "Unknown error";
     if (error instanceof Error) {
       try {
         const errorData = JSON.parse(error.message);
         if (errorData.error?.code === 429) {
-          errorMessage = "🚫 API配額已用完\n\n" +
-            "免費版Gemini API配額已達上限。\n" +
-            "請稍後再試或升級您的方案。\n\n" +
-            "💡 建議解決方案：\n" +
-            "• 等待 36 秒後重試\n" +
-            "• 明天再使用（每日配額會重置）\n" +
-            "• 前往 Google AI Studio 升級方案";
+          errorMessage =
+            "🚫 API Quota Exhausted\n\n" +
+            "Free Gemini API quota has reached the limit.\n" +
+            "Please try again later or upgrade your plan.\n\n" +
+            "💡 Suggested Solutions:\n" +
+            "• Wait 36 seconds and retry\n" +
+            "• Try again tomorrow (daily quota resets)\n" +
+            "• Upgrade your plan at Google AI Studio";
         } else if (errorData.error?.code === 400) {
-          errorMessage = "❌ 請求格式錯誤\n\n請檢查圖片格式和API密鑰是否正確";
+          errorMessage =
+            "❌ Request Format Error\n\nPlease check if image format and API key are correct";
         } else if (errorData.error?.code === 401) {
-          errorMessage = "🔑 API密鑰無效\n\n請檢查您的Gemini API密鑰是否正確";
+          errorMessage =
+            "🔑 Invalid API Key\n\nPlease check if your Gemini API key is correct";
         } else {
-          errorMessage = `⚠️ API錯誤 (${errorData.error?.code || 'Unknown'})\n\n${errorData.error?.message || error.message}`;
+          errorMessage = `⚠️ API Error (${
+            errorData.error?.code || "Unknown"
+          })\n\n${errorData.error?.message || error.message}`;
         }
       } catch {
         errorMessage = error.message;
       }
     }
-    
+
     sendResponse({
       success: false,
       error: errorMessage,
@@ -151,21 +154,27 @@ async function handleMessage(
 async function processVirtualTryOn(
   userPhoto: string,
   clothingImage: string,
-  customPrompt?: string
+  customPrompt?: string,
+  tryOnMode?: string
 ): Promise<NanoBananaAPIResponse> {
   let clothingImageBase64: string;
-  
+
   // Check if it's already base64 or a URL
-  if (clothingImage.startsWith('data:')) {
+  if (clothingImage.startsWith("data:")) {
     clothingImageBase64 = clothingImage;
   } else {
     // It's a URL, convert to base64
     clothingImageBase64 = await imageUrlToBase64(clothingImage);
   }
-  
-  const resultImageUrl = await generateVirtualTryOn(userPhoto, clothingImageBase64, customPrompt);
 
-  // 更新使用統計
+  const resultImageUrl = await generateVirtualTryOn(
+    userPhoto,
+    clothingImageBase64,
+    customPrompt,
+    tryOnMode as any
+  );
+
+  // Update usage statistics
   await ChromeStorage.setSettings({
     lastUsed: Date.now(),
   });
@@ -177,12 +186,12 @@ async function processVirtualTryOn(
   };
 }
 
-// 在background script中處理跨域圖片轉換
+// Handle cross-origin image conversion in background script
 async function imageUrlToBase64(url: string): Promise<string> {
   try {
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`無法獲取圖片: ${response.status}`);
+      throw new Error(`Failed to fetch image: ${response.status}`);
     }
 
     const blob = await response.blob();
@@ -192,19 +201,19 @@ async function imageUrlToBase64(url: string): Promise<string> {
         if (typeof reader.result === "string") {
           resolve(reader.result);
         } else {
-          reject(new Error("無法轉換圖片格式"));
+          reject(new Error("Unable to convert image format"));
         }
       };
-      reader.onerror = () => reject(new Error("讀取圖片失敗"));
+      reader.onerror = () => reject(new Error("Failed to read image"));
       reader.readAsDataURL(blob);
     });
   } catch (error) {
-    console.error("圖片轉換錯誤:", error);
+    console.error("Image conversion error:", error);
     throw error;
   }
 }
 
-// 設置存儲清理
+// Set up storage cleanup
 chrome.alarms.create("storageCleanup", {
   delayInMinutes: 1,
   periodInMinutes: 24 * 60,
@@ -215,9 +224,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const isNearLimit = await StorageQuotaManager.isNearLimit(80);
     if (isNearLimit) {
       await StorageQuotaManager.cleanup();
-      console.log("執行了存儲清理");
     }
   }
 });
-
-console.log('Background script setup complete');
