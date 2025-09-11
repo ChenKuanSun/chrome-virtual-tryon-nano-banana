@@ -5,8 +5,10 @@ class SimplePopupController {
   private elements: { [key: string]: HTMLElement | null } = {};
   private userPhoto: string | null = null;
   private clothingPhoto: string | null = null;
+  private boundHandleChangeApiKey: () => void;
 
   constructor() {
+    this.boundHandleChangeApiKey = this.handleChangeApiKey.bind(this);
     this.initializeElements();
     this.setupBasicEventListeners();
     this.loadSavedData();
@@ -276,9 +278,7 @@ class SimplePopupController {
     }
 
     if (this.elements.changeApiKeySettings) {
-      this.elements.changeApiKeySettings.addEventListener("click", () => {
-        this.enableApiKeyEdit();
-      });
+      this.elements.changeApiKeySettings.addEventListener("click", this.boundHandleChangeApiKey);
     }
 
     // Toggle API key visibility
@@ -862,7 +862,7 @@ class SimplePopupController {
       )
     ) {
       try {
-        await ChromeStorage.setApiKey("");
+        await ChromeStorage.remove(["apiKey"]);
         this.showSuccess("API key cleared successfully");
 
         // Update both input fields
@@ -896,6 +896,10 @@ class SimplePopupController {
     }
   }
 
+  private handleChangeApiKey(): void {
+    this.enableApiKeyEdit();
+  }
+
   private enableApiKeyEdit(): void {
     const settingsInput = this.elements.apiKeySettingsInput as HTMLInputElement;
     const changeBtn = this.elements.changeApiKeySettings as HTMLButtonElement;
@@ -914,7 +918,13 @@ class SimplePopupController {
 
       // Create save handler
       const saveHandler = async () => {
+        console.log("Save handler called, settingsInput:", settingsInput);
+        console.log("Input value:", settingsInput?.value);
+        
+        // Get the value BEFORE any UI changes
         const newApiKey = settingsInput.value.trim();
+        console.log("Trimmed API key:", newApiKey);
+        
         if (!newApiKey) {
           this.showError("Please enter API key");
           return;
@@ -930,32 +940,8 @@ class SimplePopupController {
           await ChromeStorage.setApiKey(newApiKey);
           this.showSuccess("API key updated successfully");
 
-          // Reset UI state
-          settingsInput.type = "password";
-          settingsInput.readOnly = true;
-          settingsInput.value = "•".repeat(20);
-          settingsInput.placeholder = "Your Gemini API key";
-
-          changeBtn.textContent = "Change";
-          changeBtn.className = "btn-secondary";
-
-          // Update main API input as well
-          const apiKeyInput = this.elements.apiKey as HTMLInputElement;
-          if (apiKeyInput) {
-            apiKeyInput.value = newApiKey;
-          }
-
-          // Update UI to show status
-          this.showApiKeyStatus(true);
-
-          // Remove event listeners
-          changeBtn.removeEventListener("click", saveHandler);
-          settingsInput.removeEventListener("keydown", keyHandler);
-
-          // Restore original change handler
-          changeBtn.addEventListener("click", () => {
-            this.enableApiKeyEdit();
-          });
+          // Only reset UI state AFTER successful save
+          this.resetApiKeyEditState(settingsInput, changeBtn, saveHandler, keyHandler);
         } catch (error) {
           console.error("Error updating API key:", error);
           this.showError("Failed to update API key");
@@ -969,30 +955,56 @@ class SimplePopupController {
         } else if (e.key === "Escape") {
           e.preventDefault();
           // Cancel editing
-          settingsInput.type = "password";
-          settingsInput.readOnly = true;
-          settingsInput.value = "•".repeat(20);
-          settingsInput.placeholder = "Your Gemini API key";
-
-          changeBtn.textContent = "Change";
-          changeBtn.className = "btn-secondary";
-
-          // Remove event listeners
-          changeBtn.removeEventListener("click", saveHandler);
-          settingsInput.removeEventListener("keydown", keyHandler);
-
-          // Restore original change handler
-          changeBtn.addEventListener("click", () => {
-            this.enableApiKeyEdit();
-          });
+          this.resetApiKeyEditState(settingsInput, changeBtn, saveHandler, keyHandler);
         }
       };
 
       // Replace click handler temporarily
-      changeBtn.removeEventListener("click", this.enableApiKeyEdit);
+      changeBtn.removeEventListener("click", this.boundHandleChangeApiKey);
       changeBtn.addEventListener("click", saveHandler);
       settingsInput.addEventListener("keydown", keyHandler);
     }
+  }
+
+  private resetApiKeyEditState(
+    settingsInput: HTMLInputElement,
+    changeBtn: HTMLButtonElement,
+    saveHandler?: () => void,
+    keyHandler?: (e: KeyboardEvent) => void
+  ): void {
+    // Reset UI state
+    settingsInput.type = "password";
+    settingsInput.readOnly = true;
+    settingsInput.value = "•".repeat(20);
+    settingsInput.placeholder = "Your Gemini API key";
+
+    changeBtn.textContent = "Change";
+    changeBtn.className = "btn-secondary";
+
+    // Update main API input as well
+    const apiKeyInput = this.elements.apiKey as HTMLInputElement;
+    if (apiKeyInput) {
+      // Get the current API key from storage to update the main input
+      ChromeStorage.getApiKey().then(apiKey => {
+        if (apiKey && apiKeyInput) {
+          apiKeyInput.value = apiKey;
+        }
+      });
+    }
+
+    // Update UI to show status
+    this.showApiKeyStatus(true);
+
+    // Remove specific event listeners if provided
+    if (saveHandler) {
+      changeBtn.removeEventListener("click", saveHandler);
+    }
+    if (keyHandler) {
+      settingsInput.removeEventListener("keydown", keyHandler);
+    }
+
+    // Restore original handler
+    changeBtn.addEventListener("click", this.boundHandleChangeApiKey);
   }
 
   private toggleApiKeyVisibility(): void {

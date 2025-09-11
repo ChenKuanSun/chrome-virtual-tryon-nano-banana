@@ -152,6 +152,47 @@ describe("ChromeStorage", () => {
         expect.any(Function)
       );
     });
+
+    it("should trim API key when setting", async () => {
+      const testApiKey = "  new-api-key-456  ";
+      (chrome.storage.local.set as jest.Mock).mockImplementation(
+        (_data, callback) => {
+          callback();
+        }
+      );
+
+      await ChromeStorage.setApiKey(testApiKey);
+
+      expect(chrome.storage.local.set).toHaveBeenCalledWith(
+        { apiKey: "new-api-key-456" },
+        expect.any(Function)
+      );
+    });
+
+    it("should throw error when setting empty API key", async () => {
+      await expect(ChromeStorage.setApiKey("")).rejects.toThrow(
+        "API key cannot be empty"
+      );
+
+      await expect(ChromeStorage.setApiKey("   ")).rejects.toThrow(
+        "API key cannot be empty"
+      );
+    });
+
+    it("should clear API key using remove method", async () => {
+      (chrome.storage.local.remove as jest.Mock).mockImplementation(
+        (_keys, callback) => {
+          callback();
+        }
+      );
+
+      await ChromeStorage.remove(["apiKey"]);
+
+      expect(chrome.storage.local.remove).toHaveBeenCalledWith(
+        ["apiKey"],
+        expect.any(Function)
+      );
+    });
   });
 
   describe("Settings Management", () => {
